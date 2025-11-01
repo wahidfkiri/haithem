@@ -1,0 +1,77 @@
+<div class="administration-container">
+  <h1>Administration</h1>
+
+  <nav class="tabs">
+    <button [class.active]="tab()==='users'" (click)="selectTab('users')" *ngIf="canViewUsers">Utilisateurs</button>
+    <button [class.active]="tab()==='roles'" (click)="selectTab('roles')" *ngIf="canViewRoles">Rôles & Permissions</button>
+  </nav>
+
+  <!-- Utilisateurs -->
+  <section *ngIf="tab()==='users' && canViewUsers" class="panel">
+    <div class="panel-header" *ngIf="canCreateUser || (editingUserId() && canUpdateUser)">
+      <h2>{{ editingUserId()? 'Modifier utilisateur' : 'Ajouter un utilisateur' }}</h2>
+    </div>
+    <form *ngIf="canCreateUser || (editingUserId() && canUpdateUser)" [formGroup]="userForm" (ngSubmit)="submitUser()" class="form-grid">
+      <label>Nom<input formControlName="name" placeholder="Nom complet" /></label>
+      <label>Email<input formControlName="email" type="email" placeholder="email@domaine.com" [readonly]="editingUserId()" [class.readonly]="editingUserId()" /></label>
+      <label>Rôles
+        <app-role-multi-select formControlName="roles" [options]="allRoles()"></app-role-multi-select>
+        <small class="hint">Cliquez sur la flèche ou tapez pour rechercher et sélectionner plusieurs rôles</small>
+      </label>
+      <div class="actions">
+    <button type="submit" [disabled]="userForm.invalid || (!canCreateUser && !editingUserId()) || (editingUserId() && !canUpdateUser)">{{ editingUserId()? 'Enregistrer' : 'Créer' }}</button>
+        <button type="button" (click)="cancelEditUser()" *ngIf="editingUserId()">Annuler</button>
+      </div>
+    </form>
+  <h3 *ngIf="canViewUsers">Liste des utilisateurs ({{allUsers().length}})</h3>
+  <table class="basic-table" *ngIf="canViewUsers">
+      <thead><tr><th>Nom</th><th>Email</th><th>Rôles</th><th></th></tr></thead>
+      <tbody>
+        <tr *ngFor="let u of allUsers()">
+          <td>{{u.name}}</td>
+          <td>{{u.email}}</td>
+          <td>{{u.roles.join(', ')}}</td>
+          <td>
+            <button (click)="startEditUser(u)" [disabled]="!canUpdateUser">✏️</button>
+            <button (click)="deleteUser(u.id)" [disabled]="!canDeleteUser || u.email==='mahmoud.frikha@gmail.com'">🗑️</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Rôles -->
+  <section *ngIf="tab()==='roles' && canViewRoles" class="panel">
+  <h2 *ngIf="canCreateRole || (editingRoleId() && canUpdateRole)">{{ editingRoleId()? 'Modifier rôle' : 'Créer un rôle' }}</h2>
+  <form *ngIf="canCreateRole || (editingRoleId() && canUpdateRole)" [formGroup]="roleForm" (ngSubmit)="submitRole()" class="form-grid">
+      <label>Nom (technique)<input formControlName="name" placeholder="NOM_ROLE" [readonly]="editingRoleId()" /></label>
+      <label>Label<input formControlName="label" placeholder="Libellé" /></label>
+      <div class="perm-box">
+        <div class="perm-item" *ngFor="let p of ['CREATE_USER','UPDATE_USER','VIEW_USER','DELETE_USER','CREATE_TANK','VIEW_TANK','DELETE_TANK','CREATE_RACK','VIEW_RACK','DELETE_RACK','CREATE_BOX','VIEW_BOX','DELETE_BOX','CREATE_CELL','UPDATE_CELL','VIEW_CELL','DELETE_CELL','CREATE_ROLE','UPDATE_ROLE','VIEW_ROLE','DELETE_ROLE'] as perms">
+          <label>
+            <input type="checkbox" (change)="togglePerm($any(p))" [checked]="$any(roleForm.value.permissions)?.includes($any(p))" /> {{p}}
+          </label>
+        </div>
+      </div>
+      <div class="actions">
+    <button type="submit" [disabled]="roleForm.invalid || (!canCreateRole && !editingRoleId()) || (editingRoleId() && !canUpdateRole)">{{ editingRoleId()? 'Enregistrer' : 'Créer' }}</button>
+        <button type="button" (click)="cancelEditRole()" *ngIf="editingRoleId()">Annuler</button>
+      </div>
+    </form>
+  <h3 *ngIf="canViewRoles">Liste des rôles ({{allRoles().length}})</h3>
+  <table class="basic-table" *ngIf="canViewRoles">
+      <thead><tr><th>Nom (technique)</th><th>Label</th><th>Permissions</th><th></th></thead>
+      <tbody>
+        <tr *ngFor="let r of allRoles()">
+          <td>{{r.name}}</td>
+          <td>{{r.description}}</td>
+          <td><span class="chips mini"><span class="chip" *ngFor="let p of r.permissions">{{p}}</span></span></td>
+          <td>
+            <button (click)="startEditRole(r)" [disabled]="!canUpdateRole">✏️</button>
+            <button (click)="deleteRole(r.id)" [disabled]="!canDeleteRole">🗑️</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</div>

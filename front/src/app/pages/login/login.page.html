@@ -1,0 +1,41 @@
+<div class="login-wrapper">
+  <div class="login-card">
+    <div class="brand">
+      <mat-icon>kitchen</mat-icon>
+      <h1>RackManager</h1>
+      <p class="subtitle">Connexion à votre espace</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="field" [class.invalid]="email?.invalid && (email?.touched || email?.dirty)">
+        <label>Email</label>
+  <input type="email" formControlName="email" placeholder="vous@exemple.com" autocomplete="username" />
+        <div class="error" *ngIf="email?.errors?.['required']">Email requis</div>
+        <div class="error" *ngIf="email?.errors?.['email']">Format invalide</div>
+      </div>
+
+      <div class="field" [class.invalid]="password?.invalid && (password?.touched || password?.dirty)">
+        <label>Mot de passe</label>
+  <input type="password" formControlName="password" placeholder="••••••" autocomplete="current-password" />
+        <div class="error" *ngIf="password?.errors?.['required']">Mot de passe requis</div>
+        <div class="error" *ngIf="password?.errors?.['minlength']">Minimum 6 caractères</div>
+      </div>
+
+      <div class="options">
+        <label class="remember">
+          <input type="checkbox" formControlName="remember" /> Se souvenir de moi
+        </label>
+    <a class="forgot" href="#" (click)="onForgotPassword($event)">Mot de passe oublié ?</a>
+      </div>
+
+      <button type="submit" class="primary" [disabled]="loading()">{{ loading() ? 'Connexion...' : 'Se connecter' }}</button>
+      <button type="button" class="ghost" (click)="goHome()">Retour</button>
+
+      <div class="error global" *ngIf="error()">{{ error() }}</div>
+    </form>
+
+
+  </div>
+  
+
+</div>

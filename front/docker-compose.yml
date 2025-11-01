@@ -1,0 +1,13 @@
+services:
+   frontend-rack:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rack-manager-front
+    ports:
+      - "80:80"   
+    networks:
+      - rack-network
+networks:
+  rack-network:
+    driver: bridge

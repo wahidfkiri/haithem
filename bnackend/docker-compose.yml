@@ -1,0 +1,43 @@
+services:
+  backend-rack:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: backend-rack:v1.0
+    container_name: rack-manager-back
+    ports:
+      - "8091:8090"
+    environment:
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+      APP_BASE_URL: ${APP_BASE_URL}
+      SPRING_PROFILES_ACTIVE: prod
+      SUPERADMIN_EMAIL: ${SUPER_ADMIN_EMAIL}
+      SUPERADMIN_PASSWORD: ${SUPER_ADMIN_PASSWORD}
+    depends_on:
+      - postgres
+    networks:
+      - rack-network
+
+  postgres:
+    image: postgres:15
+    container_name: postgres-db
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - rack-network
+
+networks:
+  rack-network:
+    driver: bridge
+
+volumes:
+  pgdata:

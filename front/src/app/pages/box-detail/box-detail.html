@@ -1,0 +1,303 @@
+<div class="box-detail-page">
+  <!-- Breadcrumbs -->
+  <div class="breadcrumbs">
+    <a class="breadcrumb link" (click)="navigateToTank()">{{ tank()?.name || '' }}</a>
+    <span class="separator">/</span>
+    <a class="breadcrumb link" (click)="navigateToRack()">{{ rack()?.name || '' }}</a>
+    <span class="separator">/</span>
+    <span class="breadcrumb current">{{ boxVM()?.name || '' }}</span>
+  </div>
+
+  <div class="header">
+    <button mat-icon-button (click)="goBack()" class="back-btn">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <h1>{{ boxVM()?.name || '' }}</h1>
+    <!-- Badge total des cellules -->
+    <span class="total-badge">{{ cellCounts().total }} cellules</span>
+  <div class="export-wrapper" (mouseleave)="exportMenu=false" *ngIf="canViewCells">
+      <button mat-stroked-button color="primary" (click)="exportMenu=!exportMenu" style="margin-left:8px;">
+        <mat-icon style="margin-right:4px;">download</mat-icon>
+        Export
+      </button>
+      <div class="export-panel" *ngIf="exportMenu">
+        <button mat-button (click)="exportExcel('empty')">Templates vides (Excel)</button>
+        <button mat-button (click)="exportExcel('full')">Cellules pleines (Excel)</button>
+        <button mat-button (click)="exportExcel('all')">Toutes (Excel)</button>
+      </div>
+    </div>
+    <!-- Import button -->
+  <div class="import-wrapper" style="margin-left:8px;" *ngIf="canCreateCell">
+      <input #importInput type="file" accept=".xls,.xlsx" (change)="onImportFile($event)" hidden />
+      <button mat-stroked-button color="primary" (click)="importInput.click()" [disabled]="importing()">
+        <mat-icon style="margin-right:4px;">upload</mat-icon>
+        {{ importing() ? 'Import...' : 'Import' }}
+      </button>
+    </div>
+  <button mat-stroked-button color="primary" (click)="toggleMultiSelectMode()" style="margin-left:8px;" [color]="multiSelectMode() ? 'warn' : 'primary'" *ngIf="canCreateCell">
+      <mat-icon style="margin-right:4px;">select_all</mat-icon>
+      {{ multiSelectMode() ? 'Annuler sélection' : 'Sélection multiples' }}
+    </button>
+  <button mat-flat-button color="accent" style="margin-left:8px;" (click)="openBulkAddModal()" [disabled]="!multiSelectMode() || selectedCellLabels().size === 0" *ngIf="canCreateCell">
+      <mat-icon style="margin-right:4px;">playlist_add</mat-icon>
+      Remplir sélection ({{ selectedCellLabels().size }})
+    </button>
+  </div>
+
+  @if (boxVM(); as vm) {
+    <!-- Filters -->
+    <div class="filters">
+      <button 
+        mat-button 
+        [class.active]="selectedFilter() === 'all'"
+        (click)="setFilter('all')">
+        Toutes ({{ cellCounts().total }})
+      </button>
+      <button 
+        mat-button 
+        [class.active]="selectedFilter() === 'empty'"
+        (click)="setFilter('empty')">
+        Vides ({{ getStatusPercentage('empty') }}%)
+      </button>
+      <button 
+        mat-button 
+        [class.active]="selectedFilter() === 'reserved'"
+        (click)="setFilter('reserved')">
+        Réservées ({{ getStatusPercentage('reserved') }}%)
+      </button>
+      <button 
+        mat-button 
+        [class.active]="selectedFilter() === 'full'"
+        (click)="setFilter('full')">
+        Pleines ({{ getStatusPercentage('full') }}%)
+      </button>
+    </div>
+
+    <!-- Layout en 3 colonnes -->
+    <div class="main-layout">
+      <!-- Légende (colonne gauche) -->
+      <div class="legend-panel">
+        <h3>Mots clés en cas de remplissage multiple</h3>
+        <div class="legend-items">
+          <div class="legend-item">
+            <div class="legend-color status-empty"></div>
+            <span> empty</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color status-reserved"></div>
+            <span> reserved</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color status-full"></div>
+            <span> full</span>
+          </div>
+        </div>
+        <button 
+          class="panel-nav-btn prev" 
+          [disabled]="!canNavigatePrevious()" 
+          (click)="navigateToPrevious()">
+          ◀ Boîte précédente
+        </button>
+      </div>
+
+      <!-- Grille de cellules (colonne centrale) -->
+  <div class="grid-panel" *ngIf="canViewCells; else noViewCell">
+        <section class="cells-section">
+          <div class="cells-center">
+
+            <!-- Conteneur de la grille centrée -->
+            <div class="cells-grid-container">
+              <div class="grid-content">
+                <div 
+                  class="cells-grid" 
+                  [style.--cols]="vm.cols" 
+                  [class.reduced-spacing]="shouldReduceSpacing()">
+          @for (cell of filteredCells(); track cell.label) {
+                    <button 
+            class="cell" 
+                      [class.is-empty]="cell.status === 'empty'"
+                      [class.is-full]="cell.status === 'full'"
+                      [class.is-reserved]="cell.status === 'reserved'"
+            [class.is-selected]="multiSelectMode() && isCellSelected(cell)"
+                      (click)="onCellClick(cell, $index)"
+                      [title]="generateCellId(cell)">
+                      {{ cell.label }}
+                    </button>
+                  }
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+      </div>
+
+      <!-- Statistiques avec donut (colonne droite) -->
+  <div class="stats-panel" *ngIf="canViewCells">
+        <h3>Statistiques</h3>
+        <div class="donut-container">
+          <!-- Donut dynamique avec CSS -->
+          <div class="donut-chart" [style.background]="getDonutGradient()">
+            <div class="donut-text">
+              <div class="donut-total">{{ cellCounts().total }}</div>
+              <div class="donut-label">cellules</div>
+            </div>
+          </div>
+          <div class="donut-legend">
+            <div class="donut-stat">
+              <span class="stat-color status-empty"></span>
+              <span>{{ getStatusPercentageText('empty') }} vides</span>
+            </div>
+            <div class="donut-stat">
+              <span class="stat-color status-reserved"></span>
+              <span>{{ getStatusPercentageText('reserved') }} réservées</span>
+            </div>
+            <div class="donut-stat">
+              <span class="stat-color status-full"></span>
+              <span>{{ getStatusPercentageText('full') }} pleines</span>
+            </div>
+          </div>
+        </div>
+        <button 
+          class="panel-nav-btn next" 
+          [disabled]="!canNavigateNext()" 
+          (click)="navigateToNext()">
+          Boîte suivante ▶
+        </button>
+      </div>
+    </div>
+
+    <!-- Tableau des cellules filtrées (sous la grille) -->
+  <div class="table-section" *ngIf="canViewCells">
+      <!-- Filter bar for table -->
+      <div class="table-filters">
+        <div class="field">
+          <label for="flt-id">Identifiant</label>
+          <input id="flt-id" type="text" placeholder="Rechercher..." [value]="tableFilterId()" (input)="tableFilterId.set(($any($event.target).value || '').trim())" />
+        </div>
+        <div class="field">
+          <label for="flt-type">Type cellulaire</label>
+          <select id="flt-type" [value]="tableFilterType()" (change)="tableFilterType.set(($any($event.target).value || '').trim())">
+            <option value="">Tous</option>
+            @for (t of availableTypes(); track t) {
+              <option [value]="t">{{ t }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label for="flt-owner">Propriétaire</label>
+          <input id="flt-owner" type="text" placeholder="Rechercher..." [value]="tableFilterOwner()" (input)="tableFilterOwner.set(($any($event.target).value || '').trim())" />
+        </div>
+        <div class="actions">
+          <button mat-stroked-button color="primary" (click)="tableFilterId.set(''); tableFilterType.set(''); tableFilterOwner.set('')">Réinitialiser</button>
+        </div>
+      </div>
+      @if (selectedFilter() === 'all') {
+        <h3>Cellules occupées ({{ tableFilteredCells().length }})</h3>
+      } @else {
+        <h3>Cellules {{ getStatusLabel(selectedFilter()) }}s ({{ tableFilteredCells().length }})</h3>
+      }
+      <div class="table-container">
+        <table class="cells-table">
+          <thead>
+            <tr>
+              <th>Identifiant</th>
+              <th>Position</th>
+              <th class="multiline">Nom de<br> la cellule</th>
+              <th class="multiline">État de la<br>case</th>
+              <th class="multiline">Type <br>cellulaire</th>
+              <th class="multiline">Nombre de<br>cellules (10<sup>6</sup>)</th>
+              <th class="multiline">Nombre d'échantillons<br>/patient</th>
+              <th>Mots clés</th>
+              <th>Date de congélation</th>
+              <th>Date d'expiration</th>
+              <th>Propriétaire</th>
+              <th>Réservée par</th>
+              <th>Réservée pour</th>
+              <th>Utilisateur</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (tableFilteredCells().length === 0) {
+              <tr>
+                <td colspan="14" class="no-data">Aucune cellule à afficher pour ce filtre.</td>
+              </tr>
+            } @else {
+              @for (cell of tableFilteredCells(); track cell.label) {
+                <tr>
+                  <td>{{ generateCellId(cell) }}</td>
+                  <td>{{ cell.label }}</td>
+                  <td>{{ getCellContent(cell) }}</td>
+                  <td>
+                    <span class="status-badge" [class]="'badge-' + cell.status">
+                      {{ getStatusLabel(cell.status) }}
+                    </span>
+                  </td>
+                  <td>{{ getCellType(cell) }}</td>
+                  <td>{{ getCellCount(cell) }}</td>
+                  <td>{{ getSampleCount(cell) }}</td>
+                  <td><span class="kw" [title]="getKeywords(cell)">{{ getKeywordsShort(cell) }}</span></td>
+                  <td>{{ getFreezingDate(cell) }}</td>
+                  <td>{{ getExpirationDate(cell) }}</td>
+                  <td>{{ getOwner(cell) }}</td>
+                  <td>{{ getReservedBy(cell) }}</td>
+                  <td>{{ getReserver(cell) }}</td>
+                  <td>{{ cell.createBy || '-' }}</td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  } @else {
+    <div class="error">
+      <h2>Loading ....</h2>
+      <p>Chargement des données.</p>
+      <button mat-raised-button (click)="goBack()">Retour</button>
+    </div>
+  }
+</div>
+
+<!-- Modal d'ajout de case (CREATE_CELL) -->
+@if (showAddCaseModal() && selectedCell(); as cell) {
+  <app-add-case-modal
+    [rackId]="rackId()"
+    [boiteId]="boxId()"
+    [celluleId]="cell.label"
+    [celluleLabel]="getCelluleLabel(cell)"
+    [cellPosition]="cell.label"
+    (close)="closeAddCaseModal()"
+    (caseCreated)="onCaseCreated($event)">
+  </app-add-case-modal>
+}
+
+<!-- Modal d'actions sur cellule pleine (UPDATE/DELETE_CELL) -->
+@if (showCellActionsModal() && selectedCell(); as cell) {
+  <app-cell-actions-modal
+    [rackId]="rackId()"
+    [boiteId]="boxId()"
+    [celluleId]="cell.label"
+    [celluleLabel]="getCelluleLabel(cell)"
+    [cellPosition]="cell.label"
+    [cell]="getCellDTO(cell)"
+    (close)="closeCellActionsModal()"
+    (caseModified)="onCaseModified($event)"
+    (caseReserved)="onCaseReserved($event)"
+    (caseDeleted)="onCaseDeleted($event)">
+  </app-cell-actions-modal>
+}
+
+<!-- Modal de remplissage multiple -->
+@if (showBulkAddModal()) {
+  <app-bulk-add-cases-modal
+    [boxId]="boxId()"
+    [selectedPositions]="selectedPositionsArray()"
+    (close)="closeBulkAddModal()"
+    (bulkCreated)="onBulkCasesCreated($event)"></app-bulk-add-cases-modal>
+}
+
+<ng-template #noViewCell>
+  <div class="no-access">Accès aux cellules non autorisé</div>
+</ng-template>

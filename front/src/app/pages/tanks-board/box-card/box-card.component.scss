@@ -1,0 +1,103 @@
+/* box-card.component.scss */
+:root{
+  --ok:#22c55e; --ko:#ef4444; --reserved:#f59e0b;
+  --line:#e5e7eb; --muted:#475569;
+}
+
+/* carte */
+.box-card{
+  display: grid;
+  grid-template-columns: auto 1fr 0px; /* donut légèrement plus grand */
+  grid-auto-rows: auto; /* autorise ligne supplémentaire pour nom */
+  align-items: center;
+  gap: 0rem; /* gap légèrement augmenté */
+  padding: .5rem .65rem; /* padding augmenté */
+  border: 1.5px solid #22c55e33;
+  border-radius: .62rem; /* border-radius légèrement augmenté */
+  background: #fff;
+  min-height: 60px; /* hauteur augmentée */
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+
+  &.clickable {
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--rk-primary, #3b82f6);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+      transform: translateY(-1px);
+    }
+
+    &:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 6px rgba(59, 130, 246, 0.1);
+    }
+  }
+}
+
+/* pastille index à gauche */
+.index{
+  width: 1.26rem; height: 1.26rem; /* taille légèrement augmentée */
+  display: grid; place-items: center;
+  border-radius: 999px;
+  background:#eef2ff; color:#4f46e5;
+  font-weight: 700; font-size: .78rem; /* taille légèrement augmentée */
+}
+
+/* bloc texte */
+.stats{
+  display: flex;
+  flex-direction: column;
+  gap: .20rem; /* gap légèrement augmenté */
+}
+
+/* chaque ligne = pastille | libellé | valeur (alignée à droite) */
+.row{
+  display: grid;
+  grid-template-columns: 10px 1fr min(3.2ch, 36px);
+  align-items: center;
+  column-gap: .35rem;
+}
+
+/* pastilles de couleur */
+.dot{ width:8px; height:8px; border-radius:999px; }
+.dot.ok{ background: var(--ok); }
+.dot.amber{ background:var(--warn); }
+.dot.ko{ background: var(--ko); }
+
+/* libellés et valeurs */
+.key{ color: var(--muted); font-size: .85rem; } /* taille légèrement augmentée */
+.val{
+  font-weight: 600;
+  font-size: .85rem; /* taille légèrement augmentée */
+  text-align: right;
+  /* chiffres tabulaires = colonnes bien droites */
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+/* donut à droite : taille dynamique, centré verticalement, collé à droite */
+.box-card .donut{
+  justify-self: end;
+  align-self: center;
+  flex-shrink: 0; /* empêche le rétrécissement */
+}
+
+/* Nom de la boîte en dessous */
+.box-name{
+  grid-column: 1 / -1; /* occupe toute la largeur */
+  margin-top: 0rem;
+  font-size: .70rem;
+  font-weight: 600;
+  text-align: left; /* aligné à gauche */
+  justify-self: start; /* for grid */
+  color: #1f2937;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: .3px;
+}
+
+/* Anti-bugs uniformisation */
+*{ line-height:1.55; }
+.box-card, .stats { overflow: visible; }

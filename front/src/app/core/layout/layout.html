@@ -1,0 +1,8 @@
+<div class="page">
+  <app-header />
+  <div class="layout-main"><router-outlet /></div>
+  
+  <!-- Modal de changement de mot de passe obligatoire au premier login -->
+  <app-change-password-modal *ngIf="firstLoginService.showChangePasswordModal()" />
+  <app-footer />
+</div>

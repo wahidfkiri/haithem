@@ -1,0 +1,49 @@
+<div class="notifications-page">
+  <h1>Notifications d'expiration</h1>
+  <p class="hint">Cellules pleines et réservées avec leur statut d'expiration.</p>
+  <div *ngIf="loading()" class="loading">Chargement...</div>
+  <table mat-table [dataSource]="rows()" class="notif-table" *ngIf="!loading() && rows().length > 0">
+    <!-- Status -->
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef>Statut</th>
+      <td mat-cell *matCellDef="let r">
+        <span class="dot" [class.expired]="r.status==='expired'" [class.warning]="r.status==='warning'" [class.normal]="r.status==='normal'"></span>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="path">
+      <th mat-header-cell *matHeaderCellDef>Path</th>
+      <td mat-cell *matCellDef="let r">{{ r.path }}</td>
+    </ng-container>
+    <ng-container matColumnDef="position">
+      <th mat-header-cell *matHeaderCellDef>Position</th>
+      <td mat-cell *matCellDef="let r">{{ r.position }}</td>
+    </ng-container>
+    <ng-container matColumnDef="identifiant">
+      <th mat-header-cell *matHeaderCellDef>Identifiant</th>
+      <td mat-cell *matCellDef="let r">{{ r.identifiant || '—' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="type">
+      <th mat-header-cell *matHeaderCellDef>Type</th>
+      <td mat-cell *matCellDef="let r">{{ r.type || '—' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="proprietaire">
+      <th mat-header-cell *matHeaderCellDef>Propriétaire</th>
+      <td mat-cell *matCellDef="let r">{{ r.proprietaire || '—' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="dateFrozen">
+      <th mat-header-cell *matHeaderCellDef>Congélation</th>
+      <td mat-cell *matCellDef="let r">{{ r.dateFrozen || '—' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="dateExpiration">
+      <th mat-header-cell *matHeaderCellDef>Expiration</th>
+      <td mat-cell *matCellDef="let r">{{ r.dateExpiration }}</td>
+    </ng-container>
+    <ng-container matColumnDef="daysRemaining">
+      <th mat-header-cell *matHeaderCellDef>Jours restants</th>
+      <td mat-cell *matCellDef="let r" [class.neg]="r.daysRemaining<0">{{ r.daysRemaining }}</td>
+    </ng-container>
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+  </table>
+  <div *ngIf="!loading() && rows().length === 0" class="empty">Aucune cellule proche d'expiration.</div>
+</div>

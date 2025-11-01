@@ -1,0 +1,34 @@
+
+.tutorial-wrapper{
+	padding:32px 20px 56px;
+	max-width:1100px;
+	margin:0 auto;
+	display:flex;flex-direction:column;gap:22px;min-height:calc(100vh - 80px);
+}
+.editor-card{overflow: scroll;background:#fff;border:1px solid rgba(15,23,42,0.06);border-radius:16px;padding:28px;display:flex;flex-direction:column;flex:1;box-shadow:0 6px 22px rgba(12,18,30,0.06);} 
+.preview{border-top:1px solid rgba(15,23,42,0.06);margin-top:28px;padding-top:18px;} 
+.preview h3{margin:0 0 12px;font-size:16px;color:var(--muted);} 
+quill-editor.full{flex:1;display:flex;flex-direction:column;min-height:320px;} 
+quill-editor.full .ql-container{flex:1;display:flex;flex-direction:column;} 
+quill-editor.full .ql-editor{flex:1;padding:18px;} 
+
+/* Buttons design */
+.btn{--_bg:var(--brand-600);--_bg-hover:var(--brand-700);--_text:#fff;--_border:transparent;background:var(--_bg);color:var(--_text);border:1px solid var(--_border);padding:8px 16px;font:600 14px/1.2 "Inter",sans-serif;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:.18s all;box-shadow:var(--shadow-sm);} 
+.btn:hover{background:var(--_bg-hover);} 
+.btn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none;} 
+.btn.outline{--_bg:#fff;--_bg-hover:var(--ink-100);--_text:var(--ink-700);--_border:var(--border);} 
+.btn.subtle{--_bg:var(--ink-100);--_bg-hover:var(--ink-200);--_text:var(--ink-700);} 
+.btn.danger{--_bg:#dc2626;--_bg-hover:#b91c1c;} 
+.btn.mini{padding:4px 10px;font-size:12px;border-radius:6px;} 
+
+/* Removed media-toolbar buttons (image/video/separator). */
+.thumbs{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;} 
+.thumb{position:relative;width:140px;height:90px;border:1px solid rgba(15,23,42,0.06);border-radius:12px;overflow:hidden;background:linear-gradient(140deg,#f1f5f9,#fff);display:flex;align-items:center;justify-content:center;} 
+.thumb img, .thumb video{max-width:100%;max-height:100%;object-fit:cover;} 
+.thumb button.remove{position:absolute;top:4px;right:4px;background:#ef4444;color:#fff;border:none;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.2);} 
+.thumb button.remove:hover{background:#dc2626;} 
+.action-row{display:flex;gap:12px;margin-top:16px;} 
+
+@media (max-width: 640px){
+	.tutorial-wrapper{padding:20px 14px}
+}

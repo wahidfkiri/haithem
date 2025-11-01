@@ -1,0 +1,34 @@
+<div class="about-wrapper" *ngIf="!loading(); else loadingTpl">
+  <div class="toolbar">
+  <div class="actions" style="display:flex;gap:10px;align-items:center;">
+      <ng-container *ngIf="editing(); else viewBtns">
+    <button class="btn" (click)="save()" [disabled]="saving() || content()===initialContent">{{ saving() ? 'Sauvegarde...' : 'Enregistrer' }}</button>
+    <button class="btn outline" (click)="cancel()" [disabled]="saving()">Annuler</button>
+      </ng-container>
+      <ng-template #viewBtns>
+    <button *ngIf="isSuperAdmin()" class="btn outline" (click)="enableEdit()" aria-label="Modifier la page À propos">Modifier</button>
+      </ng-template>
+    </div>
+  </div>
+  <!-- header and last-updated intentionally removed per request -->
+  <div class="content" *ngIf="editing(); else readOnly">
+  <div class="content-header-row"><strong>Édition</strong></div>
+    <quill-editor class="fullscreen"
+      [ngModel]="content()"
+      (ngModelChange)="content.set($event)"
+      [modules]="quillModules"
+      placeholder="Rédigez le contenu ici...">
+    </quill-editor>
+    <div class="preview" style="margin-top:28px;">
+      <h3>Prévisualisation</h3>
+      <div class="content-body" [innerHTML]="content() || '<em>Aucun contenu défini.</em>'"></div>
+    </div>
+  </div>
+  <ng-template #readOnly>
+    <div class="content-body" [innerHTML]="content() || '<em>Aucun contenu défini.</em>'"></div>
+  </ng-template>
+</div>
+<ng-template #loadingTpl>
+  <p>Chargement...</p>
+</ng-template>
+<div class="error" *ngIf="error()">{{ error() }}</div>

@@ -1,0 +1,164 @@
+<div class="cell-search-page">
+  <h1>Recherche avancée</h1>
+
+  <section class="filters-card" aria-labelledby="searchFormTitle">
+    <h2 id="searchFormTitle">Filtres</h2>
+    <form [formGroup]="form" (ngSubmit)="submit()" class="filters-form" autocomplete="off">
+      <div class="filters-grid">
+        <div class="field span-3">
+          <label>Identifiant</label>
+          <input formControlName="identifiant" aria-label="Identifiant" placeholder="Ex: ABC123, DEF456-GHI789" />
+        </div>
+        <div class="field span-3">
+          <label>Boîte</label>
+          <input formControlName="boite" aria-label="Boîte" placeholder="Nom ou code" />
+        </div>
+        <div class="field span-3">
+          <label>Nom de La cellule</label>
+          <input formControlName="nomCellule" aria-label="Nom de cellule" placeholder="Ex: cellule1, cellule2" />
+        </div>
+        <div class="field span-3">
+          <label>État de la case </label>
+          <div class="chips-input">
+            <div class="chip" *ngFor="let c of cellulesChips()" (keydown.enter)="removeCellule(c)" tabindex="0" [attr.aria-label]="'Retirer '+c" (click)="removeCellule(c)">{{ c }}<span>&times;</span></div>
+            <input formControlName="celluleInput" (keydown)="handleChipKey($event,'cellule')" placeholder="Cellule" aria-label="Ajouter cellule" />
+          </div>
+          <small class="hint">Saisir : vide, pleine, réservée</small>
+        </div>
+        <div class="field span-3">
+          <label>Type cellulaire</label>
+          <select formControlName="typeCellulaire" aria-label="Type cellulaire">
+            <option value="">Tous les types</option>
+            @for (cellType of cellTypes(); track cellType.cellTypeId) {
+              <option [value]="cellType.name">{{ cellType.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="field span-3">
+          <label>Nombre de cellules (10<sup>6</sup>)</label>
+          <div class="inline-range">
+            <input formControlName="minNb" type="number" placeholder="Min" aria-label="Nombre min" />
+            <span class="sep">–</span>
+            <input formControlName="maxNb" type="number" placeholder="Max" aria-label="Nombre max" />
+          </div>
+        </div>
+        <div class="field span-3">
+          <label>Date de congélation</label>
+          <div class="inline-range">
+            <input formControlName="dateFrom" type="date" aria-label="Date de début" placeholder="jj/mm/aaaa" />
+            <span class="sep">→</span>
+            <input formControlName="dateTo" type="date" aria-label="Date de fin" placeholder="jj/mm/aaaa" />
+          </div>
+        </div>
+        <div class="field span-3">
+          <label>Mots clés</label>
+            <div class="chips-input">
+              <div class="chip" *ngFor="let m of motsClesChips()" (click)="removeMotCle(m)" tabindex="0" [attr.aria-label]="'Retirer '+m">{{ m }}<span>&times;</span></div>
+              <input formControlName="motsClesInput" (keydown)="handleChipKey($event,'mot')" placeholder="Ajouter mot clé" aria-label="Ajouter mot clé" />
+            </div>
+        </div>
+        <div class="field span-3">
+          <label>Propriétaire</label>
+          <input formControlName="proprietaire" aria-label="Propriétaire" placeholder="Ex: dupont, martin" />
+        </div>
+        <div class="field span-3">
+          <label>Réservée par</label>
+          <input formControlName="reservePar" aria-label="Réservé par" placeholder="Ex: alice, bob" />
+        </div>
+        <div class="field span-3">
+          <label>Réservée pour</label>
+          <input formControlName="reservePour" aria-label="Réservé pour" placeholder="Ex: jean, dupont" />
+        </div>
+      </div>
+  <div class="actions">
+        <div class="status-filters" aria-label="Options de statut des résultats">
+          <button type="button" class="pill" [class.active]="statusFilter==='available'" (click)="setStatusFilter('available')" aria-label="Cellules disponibles">Cellules disponibles</button>
+          <button type="button" class="pill" [class.active]="statusFilter==='deleted'" (click)="setStatusFilter('deleted')" aria-label="Cellules supprimées">Cellules supprimées</button>
+          <button type="button" class="pill" [class.active]="statusFilter==='all'" (click)="setStatusFilter('all')" aria-label="Toutes les cellules">Toutes</button>
+        </div>
+        <div class="page-size">
+          <label for="pageSizeSelect">Éléments par page</label>
+          <select id="pageSizeSelect" [value]="pageSize()" (change)="changePageSize($any($event.target).value)">
+            <option [value]="10">10</option>
+            <option [value]="20">20</option>
+            <option [value]="50">50</option>
+            <option [value]="100">100</option>
+          </select>
+        </div>
+        <button class="primary" type="submit" [disabled]="loading() || form.invalid">
+          <span *ngIf="!loading()">Rechercher</span>
+          <span *ngIf="loading()" class="spinner"></span>
+        </button>
+        <button class="ghost" type="button" (click)="reset()" [disabled]="loading()">Réinitialiser</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="results-anchor" class="results-block" *ngIf="results().length || !loading()">
+    <header class="results-header">
+      <h2>Résultats de la recherche</h2>
+  <div class="meta">{{ counterLabel() }}</div>
+  <button class="ghost small" type="button" *ngIf="results().length" (click)="exportExcelCurrent()">Exporter Excel</button>
+    </header>
+    <div class="hint" *ngIf="!loading() && !form.dirty && !cellulesChips().length && !motsClesChips().length">Aucun filtre appliqué : toutes les cellules sont listées.</div>
+
+    <div *ngIf="!results().length && !loading()" class="empty-state">Aucun résultat trouvé</div>
+    <div class="table-wrapper" *ngIf="results().length">
+      <table class="results-table">
+        <thead>
+          <tr>
+            <th>Identifiant</th>
+            <th>Chemin du cellule</th>
+            <th>Position</th>
+            <th class="multiline">Nom de<br> la cellule</th>
+            <th class="multiline">État de<br> la case</th>
+            <th class="multiline">Type<br>cellulaire</th>
+            <th class="multiline">Nombre<br> de cellules<br>(10<sup>6</sup>)</th>
+            <th class="multiline">Nombre <br>d'échantillons <br>/patient</th>
+            <th class="multiline">Taux de<br>viabilité</th>
+            <th class="multiline">Mots<br> clés</th>
+            <th class="multiline">Date de <br>congélation</th>
+            <th>Date d'expiration</th>
+            <th>Propriétaire</th>
+            <th class="multiline">Réservée <br> par</th>
+            <th class="multiline">Réservée <br> pour</th>
+            <th>Utilisateur</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of results()">
+            <td>{{ r.identifiant }}</td>
+            <td>{{ r.chemin || (r.tankName && r.rack && (r.boxName || r.box) ? (r.tankName + ' / ' + r.rack + ' / ' + (r.boxName || r.box)) : '—') }}</td>
+            <td>{{ r.position }}</td>
+            <td>{{ r.nomCellule || '—' }}</td>
+            <td><span class="status-badge" [class.badge-empty]="r.cellule==='vide'" [class.badge-reserved]="r.cellule==='reserve'" [class.badge-full]="r.cellule==='plein'">{{ getCellStatus(r.cellule) }}</span></td>
+            <td>{{ r.typeCellulaire || '—' }}</td>
+            <td class="num">{{ r.nbCellules ?? '—' }}</td>
+            <td class="num">{{ r.nbEchantillons ?? '—' }}</td>
+            <td class="num">{{ displayViability(r.tauxDeViabilite) }}</td>
+            <td>
+              <ng-container *ngIf="r.motsCles?.length; else noTags">
+                <span class="tag" *ngFor="let m of (r.motsCles | slice:0:3)">{{ m }}</span>
+                <span class="more" *ngIf="r.motsCles.length>3">+{{ r.motsCles.length-3 }}</span>
+              </ng-container>
+              <ng-template #noTags>—</ng-template>
+            </td>
+            <td>{{ displayDate(r.dateConge) }}</td>
+            <td>{{ displayDate(r.dateExpiration) }}</td>
+            <td>{{ r.proprietaire || '—' }}</td>
+            <td>{{ r.reserveBy || '—' }}</td>
+            <td>{{ r.reservePar || '—' }}</td>
+            <td>{{ r.createBy || '—' }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="paginator" role="navigation" aria-label="Pagination des résultats">
+        <div class="pages">
+          <button type="button" class="nav" [disabled]="pageIndex()===0" (click)="prevPage()">Précédent</button>
+          <button type="button" class="num" *ngFor="let p of pagesArray(); let i = index" [class.active]="i===pageIndex()" (click)="changePage(i)">{{ i+1 }}</button>
+          <button type="button" class="nav" [disabled]="pageIndex()>=totalPages()-1" (click)="nextPage()">Suivant</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

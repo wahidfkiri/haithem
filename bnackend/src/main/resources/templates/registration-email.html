@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Bienvenue</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 600px;
+            margin: 20px auto;
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .header {
+            text-align: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eeeeee;
+            margin-bottom: 20px;
+        }
+        .content {
+            padding: 10px 0;
+        }
+        .password {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 10px;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 18px;
+            letter-spacing: 1px;
+        }
+        .footer {
+            text-align: center;
+            padding: 10px 0;
+            border-top: 1px solid #eeeeee;
+            margin-top: 20px;
+            color: #777777;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Bienvenue dans notre application</h1>
+        </div>
+        <div class="content">
+            <p>Bonjour <strong>{{name}}</strong>,</p>
+            <p>Votre compte a été créé avec succès.</p>
+            <p>Voici votre mot de passe temporaire :</p>
+            <div class="password">{{password}}</div>
+            <p>Merci de le changer lors de votre première connexion.</p>
+        </div>
+        <div class="footer">
+            <p>Ceci est un email automatique, veuillez ne pas y répondre.</p>
+        </div>
+    </div>
+</body>
+</html>

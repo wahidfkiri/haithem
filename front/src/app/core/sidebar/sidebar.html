@@ -1,0 +1,108 @@
+<nav class="sidebar">
+  <div class="sidebar-content">
+    <!-- Logo/Header -->
+    <div class="sidebar-header">
+      <h2>Rack Manager</h2>
+      <p class="subtitle">Gestion des tanks biologiques</p>
+    </div>
+
+    <!-- Statistiques globales -->
+    <div class="stats-section">
+      <h3>Statistiques</h3>
+      
+      <!-- Tanks -->
+      <div class="stat-item">
+        <div class="stat-label">
+          <span class="icon">🧪</span>
+          <span>Tanks</span>
+        </div>
+        <div class="stat-value">{{ totalTanks }}</div>
+      </div>
+
+      <!-- Racks -->
+      <div class="stat-item">
+        <div class="stat-label">
+          <span class="icon">📦</span>
+          <span>Racks</span>
+        </div>
+        <div class="stat-value">{{ totalRacks }}</div>
+      </div>
+
+      <!-- Boîtes -->
+      <div class="stat-item">
+        <div class="stat-label">
+          <span class="icon">📋</span>
+          <span>Boîtes</span>
+        </div>
+        <div class="stat-value">{{ totalBoxes }}</div>
+      </div>
+
+      <!-- Cellules -->
+      <div class="stat-item">
+        <div class="stat-label">
+          <span class="icon">🔬</span>
+          <span>Cellules</span>
+        </div>
+        <div class="stat-value">{{ totalCells }}</div>
+      </div>
+
+      <!-- Cellules pleines -->
+      <div class="stat-item">
+        <div class="stat-label">
+          <span class="icon">✅</span>
+          <span>Pleines</span>
+        </div>
+        <div class="stat-value">{{ fullCells }}</div>
+      </div>
+
+      <!-- Cellules vides -->
+      <div class="stat-item">
+        <div class="stat-label">
+          <span class="icon">⚪</span>
+          <span>Vides</span>
+        </div>
+        <div class="stat-value">{{ emptyCells }}</div>
+      </div>
+    </div>
+
+    <!-- Actions rapides -->
+    <div class="actions-section">
+      <h3>Actions rapides</h3>
+      
+      <!-- Ajouter Tank -->
+      <button class="action-btn primary" (click)="onAddTank()">
+        <span class="btn-icon">➕</span>
+        <span class="btn-text">Ajouter Tank</span>
+      </button>
+
+      <!-- Ajouter Rack -->
+      <button class="action-btn secondary" 
+              (click)="onAddRack()" 
+              [disabled]="!canAddRack"
+              [attr.title]="canAddRack ? 'Ajouter un rack au tank actuel' : 'Impossible: Tank actuel a 6 racks ou aucun tank sélectionné'">
+        <span class="btn-icon">📦</span>
+        <span class="btn-text">Ajouter Rack</span>
+        <span class="btn-limit" *ngIf="!canAddRack">(Max 6)</span>
+      </button>
+    </div>
+
+    <!-- Navigation rapide -->
+    <div class="navigation-section">
+      <h3>Navigation</h3>
+      <div class="nav-links">
+        <a routerLink="/home" class="nav-link">
+          <span class="nav-icon">🏠</span>
+          <span>Accueil</span>
+        </a>
+        <a routerLink="/tanks" class="nav-link">
+          <span class="nav-icon">🧪</span>
+          <span>Tanks</span>
+        </a>
+        <a routerLink="/about" class="nav-link">
+          <span class="nav-icon">ℹ️</span>
+          <span>À propos</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>

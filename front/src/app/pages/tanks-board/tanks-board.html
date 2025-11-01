@@ -1,0 +1,244 @@
+<!-- Loading State -->
+<div *ngIf="loading()" class="loading-state">
+  <div class="loading-spinner"></div>
+  <p>Chargement des tanks...</p>
+</div>
+
+<!-- Error State -->
+<div *ngIf="error() && !loading()" class="error-state">
+  <h2>Erreur</h2>
+  <p>{{ error() }}</p>
+  <button class="retry-button" (click)="onRetry()">Réessayer</button>
+</div>
+
+<!-- Empty State -->
+<div *ngIf="!loading() && !error() && tanks().length === 0" class="empty-state">
+  <h2>Aucun tank disponible</h2>
+  <p>Commencez par créer votre premier tank.</p>
+  <button class="add-tank-button" (click)="onAddTank()" [disabled]="!canCreateTank">
+    <span class="add-icon">+</span>
+    <span class="add-text">Créer un tank</span>
+  </button>
+</div>
+
+<!-- Main Content -->
+<div *ngIf="!loading() && !error() && currentTank()">
+  <!-- Desktop/tablets : version actuelle — NE PAS TOUCHER -->
+  <ng-container *ngIf="!isMobile; else mobileView">
+    <div class="tank-switcher">
+      <button class="tanx-btn" (click)="prevTank()" [disabled]="tankIndex()===0" aria-label="Tank précédent">‹</button>
+      <div class="tanx-label"><span class="muted">Tank</span> <strong>{{ tankIndex() + 1 }}</strong> / {{ tanks().length }}</div>
+      <button class="tanx-btn" (click)="nextTank()" [disabled]="tankIndex()>=tanks().length-1" aria-label="Tank suivant">›</button>
+    </div>
+
+    <div class="board">
+    <!-- LEFT NAV CARD -->
+    <aside class="nav-card">
+      <header class="nav-head">
+
+        <div class="sub">
+          <mat-icon>kitchen</mat-icon>
+          <span class="greeting">INSERM U1349 - SIMHEL</span>
+        </div>
+      </header>
+
+      <section class="panel">
+        <div class="row">
+          <span class="dot blue"></span>
+          <span><h4>Nombre total de puits</h4></span>
+          <span class="value">{{ totalCellsByStatus('plein') + totalCellsByStatus('reserve') + totalCellsByStatus('vide') }}</span>
+        </div>
+        <div class="row">
+          <span class="dot red"></span>
+          <span>Nombre total de puits pleins</span>
+          <span class="value">{{ totalCellsByStatus('plein') }}</span>
+        </div>
+        <div class="row">
+          <span class="dot amber"></span>
+          <span>Nombre total de puits réservés</span>
+          <span class="value">{{ totalCellsByStatus('reserve') }}</span>
+        </div>
+        <div class="row">
+          <span class="dot green"></span>
+          <span>Nombre total de puits vides</span>
+          <span class="value">{{ totalCellsByStatus('vide') }}</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="row">
+          <span class="dot blue"></span>
+          <span><h4>Nombre total de boîtes</h4></span>
+          <span class="value">{{ totalBoxes() }}</span>
+        </div>
+
+        <div class="row">
+          <span class="dot red"></span>
+          <span>Nombre total de boîtes pleines</span>
+          <span class="value">{{ totalBoxesWithStatus('plein') }}</span>
+        </div>
+        <div class="row">
+          <span class="dot amber"></span>
+          <span>Nombre total de boîtes semi remplies</span>
+          <span class="value">{{ totalMixedBoxes() }}</span>
+        </div>
+        <div class="row">
+          <span class="dot green"></span>
+          <span>Nombre total de boîtes vides</span>
+          <span class="value">{{ totalBoxesWithStatus('vide') }}</span>
+        </div>
+      </section>
+
+      <section class="nav-actions">
+        <!-- Bloc RACKs -->
+        <div class="stat-block">
+          <div class="stat-header">
+            <span class="stat-title">Nombre total de Racks / Tank</span>
+            <span class="stat-count">{{ totalRacks }}</span>
+          </div>
+
+          <div class="add-section">
+            <span class="add-title">Ajouter Rack</span>
+            <button class="add-btn"
+                    (click)="onAddRack()"
+                    [disabled]="!canAddRack"
+                    [attr.aria-disabled]="!canAddRack"
+                    [attr.title]="canAddRack ? 'Ajouter un rack' : 'Permission manquante ou limite atteinte'"
+                    aria-label="Ajouter un rack">
+              +
+            </button>
+          </div>
+        </div>
+
+        <!-- Bloc Tanks -->
+        <div class="stat-block">
+          <div class="stat-header">
+            <span class="stat-title">Nombre total de Tanks</span>
+            <span class="stat-count">{{ totalTanks }}</span>
+          </div>
+
+          <div class="add-section">
+            <span class="add-title">Ajouter Tank</span>
+            <button class="add-btn" (click)="onAddTank()" title="Ajouter un tank" aria-label="Ajouter un tank" [disabled]="!canCreateTank">+
+            </button>
+          </div>
+          
+          <!-- Bouton de suppression - affiché uniquement si le tank est vide -->
+          <div class="delete-section" *ngIf="canDeleteTank">
+            <span class="delete-title">Supprimer Tank</span>
+            <button class="delete-btn" (click)="onDeleteTank()" title="Supprimer le tank actuel" aria-label="Supprimer le tank actuel" [disabled]="!canDeleteTankPermission">🗑️
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="nav-foot">
+        <span class="bell">🔔</span>
+        <span>Cellules proches de l'expiration.</span>
+      </footer>
+    </aside>
+
+    <!-- TANK PILLAR -->
+    <section class="tank-col">
+      <div class="tank" aria-label="Sélecteur de tank">
+        <div class="tank-body">
+          <span class="vertical">Tank {{ tankIndex() + 1 }}</span>
+        </div>
+        <div class="tank-bottom"></div>
+      </div>
+    </section>
+
+      <!-- RACKS -->
+      <section class="racks-col" *ngIf="canViewRacks">
+        <app-rack-row
+          *ngFor="let r of currentTank()!.racks"
+          [rack]="r"
+          [tankId]="currentTank()!.id"
+          (deleteRack)="onDeleteRack($event)"
+          [canViewBoxes]="canViewBoxes"
+          [canDeleteRack]="canDeleteRackPermission">
+        </app-rack-row>
+        <div class="no-access" *ngIf="!currentTank()!.racks.length">Aucun rack</div>
+      </section>
+      <section class="racks-col" *ngIf="!canViewRacks">
+        <div class="no-access">Accès racks non autorisé</div>
+      </section>
+    </div>
+  </ng-container>
+
+  <!-- Mobile: vue adaptée -->
+  <ng-template #mobileView>
+    <header class="m-header">
+      <div class="m-header__brand">
+        <span class="logo"></span><span class="title">RackManager</span>
+      </div>
+      <div class="m-header__actions">
+        <button class="icon" aria-label="Recherche">🔍</button>
+        <button class="icon" aria-label="Notifications"><span class="dot">40</span>🔔</button>
+        <button class="icon" aria-label="Compte">👤</button>
+      </div>
+    </header>
+
+    <div class="m-rail">
+      <button class="chev" (click)="prevTank()" [disabled]="tankIndex()===0">‹</button>
+      <div class="m-rail__title">Tank {{tankIndex() + 1}} / {{tanks().length}}</div>
+      <button class="chev" (click)="nextTank()" [disabled]="tankIndex()>=tanks().length-1">›</button>
+    </div>
+
+    <aside class="m-aside nav-card">
+      <header class="nav-head">
+        <div class="title">Date d'aujourd'hui</div>
+        <div class="sub">{{ today | date:'EEEE d MMMM y' }}</div>
+      </header>
+
+      <section class="panel">
+        <h4>Puits</h4>
+        <div class="row">
+          <span class="dot red"></span>
+          <span>Pleins</span>
+          <span class="value">{{ totalCellsByStatus('plein') }}</span>
+        </div>
+        <div class="row">
+          <span class="dot green"></span>
+          <span>Vides</span>
+          <span class="value">{{ totalCellsByStatus('vide') }}</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h4>Boîtes</h4>
+        <div class="row">
+          <span class="dot blue"></span>
+          <span>Total</span>
+          <span class="value">{{ totalBoxes() }}</span>
+        </div>
+      </section>
+    </aside>
+
+    <section class="m-racks" *ngIf="canViewRacks; else noRackMobile">
+      <article class="m-rack" *ngFor="let rack of racks">
+        <div class="m-rack__top">
+          <button class="m-badge">RACK {{rack.index}}</button>
+          <div class="spacer"></div>
+          <button class="m-pill" [disabled]="!canViewBoxes">{{ rack.total }} boîtes dans RACK {{ rack.index }} <span class="chev">›</span></button>
+        </div>
+        <div class="m-boxes" *ngIf="canViewBoxes">
+          <div class="m-card" *ngFor="let b of rack.boxes">
+            <span class="num">{{b.num}}</span>
+            <span class="label">C vides</span>
+            <b class="val">{{b.vide}}</b>
+            <span class="dot"></span>
+            <span class="label">C pleines</span>
+            <b class="val">{{b.plein}}</b>
+            <span class="ind">
+              <app-donut [empty]="b.vide" [full]="b.plein" [size]="20"></app-donut>
+            </span>
+          </div>
+        </div>
+      </article>
+    </section>
+    <ng-template #noRackMobile><div class="no-access">Accès racks non autorisé</div></ng-template>
+    <footer class="m-footer">© 2025 RackManager — v1.0</footer>
+  </ng-template>
+</div>
+

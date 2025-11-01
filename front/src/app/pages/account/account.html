@@ -1,0 +1,33 @@
+<div class="account-container">
+  <h1>Mon Compte</h1>
+
+  <nav class="tabs">
+    <button [class.active]="tab()==='profile'" (click)="selectTab('profile')">Profil</button>
+  </nav>
+
+  <!-- Profil -->
+  <section *ngIf="tab()==='profile'" class="panel">
+    <h2>Informations personnelles</h2>
+    <ng-container *ngIf="auth.getCurrentUser() as u; else noUser">
+      <div class="info-grid">
+        <div><label>NOM</label><span>{{getDisplayName(u)}}</span></div>
+        <div><label>EMAIL</label><span>{{u.email}}</span></div>
+      </div>
+    </ng-container>
+    <ng-template #noUser>
+      <div style="padding: 20px; background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 5px;">
+        <p><strong>⚠️ Aucun utilisateur connecté</strong></p>
+        <p>Debug:</p>
+        <ul>
+          <li>Token présent: {{!!auth.getToken()}}</li>
+          <li>Authentifié: {{auth.isAuthenticated()}}</li>
+          <li>User storage: {{auth.getCurrentUser() | json}}</li>
+        </ul>
+        <button (click)="loadCurrentUser()" style="margin-top: 10px;">🔄 Recharger l'utilisateur</button>
+        <button (click)="testPasswordModal()" style="margin-top: 10px; margin-left: 10px; background: #ff6b6b; color: white; border: none; padding: 8px 12px; border-radius: 5px;">🔐 Tester modal mot de passe</button>
+      </div>
+    </ng-template>
+  </section>
+
+
+</div>

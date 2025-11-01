@@ -1,0 +1,31 @@
+<!-- box-card.component.html -->
+<div class="box-card" (click)="onBoxClick()" [class.clickable]="tankId && rackId && !disabled" [class.disabled]="disabled"
+  [attr.aria-disabled]="disabled" [attr.title]="disabled ? 'Accès boîte non autorisé' : 'Voir le détail de la boîte'">
+
+
+  <div class="stats">
+    <div class="row">
+      <span class="dot ok"></span>
+      <span class="key">Cases vides</span>
+      <span class="val">{{ empty }}</span>
+    </div>
+    <div class="row">
+      <span class="dot amber"></span>
+      <span class="key">Cases réservées</span>
+      <span class="val">{{ reserved }}</span>
+    </div>
+    <div class="row">
+      <span class="dot ko"></span>
+      <span class="key">Cases pleines</span>
+      <span class="val">{{ full }}</span>
+    </div>
+  </div>
+
+  <app-donut class="donut"
+    [empty]="empty"
+    [reserved]="reserved"
+    [full]="full"
+    [size]="28">
+  </app-donut>
+    <div class="box-name" [attr.title]="box.name">{{ box.name }}</div>
+</div>

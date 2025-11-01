@@ -1,0 +1,55 @@
+<div 
+  class="donut-container" 
+  [style.width.px]="size"
+  [style.height.px]="size"
+  [attr.title]="tooltip">
+  
+  <svg 
+    class="donut-svg" 
+    [attr.viewBox]="'0 0 ' + viewBoxSize + ' ' + viewBoxSize">
+    
+    <!-- Fond gris si pas de données -->
+    <circle
+      *ngIf="empty === 0 && full === 0"
+      [attr.cx]="center"
+      [attr.cy]="center"
+      [attr.r]="radius"
+      fill="#e5e7eb">
+    </circle>
+    
+    <!-- Secteur vides (vert) -->
+    <path
+      *ngIf="empty > 0"
+      [attr.d]="emptyPath"
+      fill="#22c55e"
+      class="sector-empty">
+    </path>
+
+    <!-- Secteur réservées (ambre) -->
+    <path
+      *ngIf="reserved > 0"
+      [attr.d]="reservedPath"
+      fill="#f59e0b"
+      class="sector-reserved">
+    </path>
+    
+    <!-- Secteur pleines (rouge) -->
+    <path
+      *ngIf="full > 0"
+      [attr.d]="fullPath"
+      fill="#ef4444"
+      class="sector-full">
+    </path>
+    
+    <!-- Cercle de contour -->
+    <circle 
+      [attr.cx]="center" 
+      [attr.cy]="center" 
+      [attr.r]="radius" 
+      fill="none" 
+      stroke="#fff" 
+      stroke-width="1">
+    </circle>
+  </svg>
+
+</div>

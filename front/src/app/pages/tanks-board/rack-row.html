@@ -1,0 +1,52 @@
+<!-- rack-row.component.html -->
+<div class="rack-row">
+  <div class="rack-header">
+    <div class="rack-badge">{{ rack.name }}</div>
+    <!-- Bouton de suppression - affiché uniquement si le rack est vide -->
+    <button *ngIf="isRackEmpty && canDeleteRack"
+            class="delete-rack-btn" 
+            (click)="onDeleteRack($event)"
+            [disabled]="!canDeleteRack"
+            [attr.aria-disabled]="!canDeleteRack"
+            [attr.title]="canDeleteRack ? 'Supprimer ce rack (vide)' : 'Permission manquante'">
+      🗑️
+    </button>
+  </div>
+
+  <button class="arrow is-left" 
+          (click)="prev()" 
+          [disabled]="!hasPrev" 
+          [attr.aria-disabled]="!hasPrev"
+          [attr.title]="!hasPrev ? 'Première boîte' : 'Boîte précédente'"
+          aria-label="Boîte précédente">‹</button>
+
+  <div class="boxes-grid" *ngIf="canViewBoxes; else boxesHidden">
+    <div class="box" *ngFor="let b of pageBoxes()">
+      <app-box-card [box]="b" [tankId]="tankId" [rackId]="rack.id" [disabled]="!canViewBoxes"></app-box-card>
+    </div>
+  </div>
+  <ng-template #boxesHidden>
+    <div class="no-access">Accès boîtes non autorisé</div>
+  </ng-template>
+
+  <button class="arrow is-right" 
+          (click)="next()" 
+          [disabled]="!hasNext" 
+          [attr.aria-disabled]="!hasNext"
+          [attr.title]="!hasNext ? 'Dernière boîte' : 'Boîte suivante'"
+          aria-label="Boîte suivante">›</button>
+
+  <div class="rack-info">
+    <div class="count-pill clickable" 
+         (click)="viewAllBoxes()"
+         [class.disabled]="!canViewBoxes"
+         [attr.aria-label]="canViewBoxes ? ('Voir les boîtes du rack ' + rack.name) : 'Accès boîtes non autorisé'"
+         [attr.title]="canViewBoxes ? ('Voir les boîtes du ' + rack.name) : 'Permission VIEW_BOX requise'"
+         role="button"
+         tabindex="0"
+         (keydown.enter)="viewAllBoxes()"
+         (keydown.space)="viewAllBoxes()">
+      {{ canViewBoxes ? (rack.boxes.length + ' boîtes dans ' + rack.name) : 'Accès boîtes non autorisé' }}
+    </div>
+  </div>
+</div>

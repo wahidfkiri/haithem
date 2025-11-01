@@ -1,0 +1,36 @@
+<div class="tutorial-wrapper">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;">
+    <h1 style="margin:0;">Tutoriel</h1>
+    <div style="display:flex;gap:10px;align-items:center;">
+  <ng-container *ngIf="!editing(); else editBtns">
+        <button *ngIf="isSuperAdmin()" class="btn outline" type="button" (click)="enableEdit()" aria-label="Modifier le tutoriel">Modifier</button>
+      </ng-container>
+      <ng-template #editBtns>
+        <button class="btn" type="button" (click)="save()" [disabled]="content()===initialContent">Enregistrer</button>
+        <button class="btn outline" type="button" (click)="reset()">Annuler</button>
+      </ng-template>
+    </div>
+  </div>
+  <div class="editor-card" *ngIf="editing(); else tutorialView">
+  <quill-editor class="full" [ngModel]="content()" (ngModelChange)="content.set($event)" [modules]="quillModules" placeholder="Rédigez le tutoriel ici..."></quill-editor>
+  <div class="action-row" style="display:none"></div>
+    <div class="thumbs" *ngIf="media().length">
+      <div class="thumb" *ngFor="let m of media(); let i = index">
+        <ng-container [ngSwitch]="m.type">
+          <img *ngSwitchCase="'image'" [src]="m.data" />
+          <video *ngSwitchCase="'video'" [src]="m.data" controls></video>
+        </ng-container>
+  <button class="remove" (click)="removeMedia(i)" type="button" aria-label="Supprimer">×</button>
+      </div>
+    </div>
+    <div class="preview" *ngIf="content()">
+      <h3>Prévisualisation</h3>
+      <div [innerHTML]="content()"></div>
+    </div>
+  </div>
+  <ng-template #tutorialView>
+    <div class="editor-card">
+      <div [innerHTML]="content() || '<em>Aucun contenu de tutoriel.</em>'"></div>
+    </div>
+  </ng-template>
+</div>

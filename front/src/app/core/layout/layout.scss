@@ -1,0 +1,15 @@
+.shell {
+  background: var(--bg);
+}
+
+.rail {
+  width: 300px;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.content {
+  padding-block: var(--sp-6);
+}
+
+.layout-main { flex:1 1 auto; display:flex; flex-direction:column; }

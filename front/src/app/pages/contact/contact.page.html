@@ -1,0 +1,23 @@
+<div class="contact-wrapper" *ngIf="!loading(); else loadTpl">
+  <!-- header and last-updated removed as requested -->
+  <div class="content">
+    <ng-container *ngIf="editing(); else viewContact">
+      <div class="actions" style="justify-content:flex-end;margin-bottom:12px;">
+        <button class="btn" (click)="save()" [disabled]="saving() || content()===initialContent">{{ saving() ? 'Sauvegarde...' : 'Enregistrer' }}</button>
+        <button class="btn outline" (click)="reset()" [disabled]="saving()">Annuler</button>
+      </div>
+      <quill-editor class="full" [ngModel]="content()" (ngModelChange)="content.set($event)" [modules]="quillModules" placeholder="Informations de contact, formulaire, etc..."></quill-editor>
+      <div class="preview" *ngIf="content()">
+        <h3>Prévisualisation</h3>
+        <div [innerHTML]="content()"></div>
+      </div>
+    </ng-container>
+    <ng-template #viewContact>
+      <div class="actions" style="justify-content:flex-end;margin-bottom:12px;">
+        <button *ngIf="isSuperAdmin()" class="btn outline" (click)="enableEdit()">Modifier</button>
+      </div>
+      <div [innerHTML]="content() || '<em>Aucune information de contact.</em>'"></div>
+    </ng-template>
+  </div>
+</div>
+<ng-template #loadTpl><p>Chargement...</p></ng-template>

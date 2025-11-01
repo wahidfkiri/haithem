@@ -1,0 +1,32 @@
+:host { 
+  display: inline-flex; 
+}
+
+.donut-container {
+  position: relative;
+  display: inline-block;
+  line-height: 0;      // évite interligne parasite
+  width: 30px;         // valeur par défaut, sera écrasée par [style.width.px]
+  height: 30px;        // -- idem --
+  cursor: help;
+}
+
+.donut-svg {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+  transition: transform .12s ease;
+}
+
+.donut-container:hover .donut-svg { 
+  transform: scale(1.06); 
+}
+
+.sector-empty, .sector-full {
+  transition: opacity .2s ease;
+}
+
+.donut-container:hover .sector-empty, 
+.donut-container:hover .sector-full {
+  opacity: 0.8;
+}

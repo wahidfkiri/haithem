@@ -1,0 +1,250 @@
+// Variables dérivées du design existant
+:host {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.popup-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.popup-content {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-lg);
+  max-width: 90vw;
+  max-height: 90vh;
+  width: 100%;
+  max-width: 480px;
+  overflow: hidden;
+  animation: slideUp 0.3s ease-out;
+  
+  &.danger {
+    border-color: var(--ko);
+    
+    .popup-header {
+      background: color-mix(in srgb, var(--ko) 10%, var(--surface));
+      border-bottom-color: var(--ko);
+    }
+    
+    .popup-icon {
+      color: var(--ko);
+    }
+  }
+}
+
+.popup-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 24px 16px 24px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.popup-icon {
+  width: 24px;
+  height: 24px;
+  color: var(--brand-500);
+  flex-shrink: 0;
+  
+  svg {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.popup-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink-700);
+  line-height: 1.3;
+}
+
+.popup-body {
+  padding: 20px 24px;
+}
+
+.popup-message {
+  margin: 0 0 16px 0;
+  color: var(--ink-600);
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.confirm-hint {
+  margin: -8px 0 12px 0;
+  font-size: 13px;
+  padding: 8px 12px;
+  border: 1px dashed var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--ink-500);
+  &.ok {
+    border-color: var(--ok, #16a34a);
+    color: var(--ok, #16a34a);
+    background: color-mix(in srgb, var(--ok, #16a34a) 8%, transparent);
+  }
+}
+
+.popup-input {
+  margin-top: 16px;
+  
+  .form-input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    font-size: 15px;
+    color: var(--ink-700);
+    background: var(--surface);
+    transition: all 0.2s ease;
+    
+    &:focus {
+      outline: none;
+      border-color: var(--brand-500);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-500) 20%, transparent);
+    }
+    
+    &::placeholder {
+      color: var(--ink-500);
+      letter-spacing: 0.3px;
+    }
+  }
+}
+
+/* Strong emphasis inside confirm-hint */
+.confirm-hint strong { font-weight: 700; color: var(--ink-800); }
+
+.popup-actions {
+  display: flex;
+  gap: 12px;
+  padding: 16px 24px 24px 24px;
+  justify-content: flex-end;
+  background: var(--surface-2);
+  border-top: 1px solid var(--border);
+}
+
+.popup-button {
+  padding: 10px 20px;
+  border-radius: var(--r-md);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+  min-width: 80px;
+  
+  &.secondary {
+    background: var(--surface);
+    color: var(--ink-600);
+    border-color: var(--border);
+    
+    &:hover {
+      background: var(--surface-2);
+      color: var(--ink-700);
+    }
+    
+    &:active {
+      transform: translateY(1px);
+    }
+  }
+  
+  &.primary {
+    background: var(--brand-500);
+    color: white;
+    
+    &:hover {
+      background: var(--brand-600);
+    }
+    
+    &:active {
+      transform: translateY(1px);
+      background: var(--brand-700);
+    }
+    
+    &.danger {
+      background: var(--ko);
+      
+      &:hover {
+        background: color-mix(in srgb, var(--ko) 90%, black);
+      }
+      
+      &:active {
+        background: color-mix(in srgb, var(--ko) 80%, black);
+      }
+    }
+    &:disabled, &[aria-disabled='true'] {
+      opacity: .5;
+      cursor: not-allowed;
+      background: var(--brand-400);
+    }
+  }
+}
+
+// Animations
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+// Responsive
+@media (max-width: 640px) {
+  .popup-content {
+    margin: 16px;
+    max-width: calc(100vw - 32px);
+  }
+  
+  .popup-header,
+  .popup-body,
+  .popup-actions {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  
+  .popup-actions {
+    flex-direction: column-reverse;
+    
+    .popup-button {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+}
+
+

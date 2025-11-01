@@ -1,0 +1,680 @@
+.box-detail-page {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  color: #666;
+
+  .breadcrumb {
+    &.current {
+      color: #333;
+      font-weight: 600;
+    }
+  }
+
+  .separator {
+    color: #999;
+  }
+
+  // Liens cliquables (tank / rack)
+  .link {
+    cursor: pointer;
+    text-decoration: none;
+    color: #1a73e8;
+    transition: color .15s ease;
+
+    &:hover {
+      color: #0b57d0;
+      text-decoration: underline;
+  }
+}
+}
+
+// Header (restauré après corruption de style précédente)
+.header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+
+  .total-badge {
+    background: #007bff;
+    color: white;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    margin-left: auto;
+  }
+
+  button[mat-stroked-button] {
+    height: 32px;
+    line-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    font-size: 13px;
+  }
+}
+
+// Export dropdown
+.export-wrapper { position:relative; }
+.export-panel { position:absolute; top:40px; left:0; background:#fff; border:1px solid #e2e5e9; border-radius:8px; display:flex; flex-direction:column; padding:4px; min-width:200px; box-shadow:0 6px 20px rgba(0,0,0,0.08); z-index:30; }
+.export-panel button { justify-content:flex-start; gap:6px; font-size:12px; padding:6px 10px; }
+.export-panel button:hover { background:#007bff; color:#fff; }
+
+.back-btn {
+  background: #f5f5f5;
+  border: 1px solid #ddd;
+}
+
+h1 {
+  margin: 0;
+  color: #333;
+}
+
+.filters {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding: 12px;
+  background: #f8f9fa;
+  border-radius: 8px;
+
+  button {
+    border: 1px solid #ddd;
+    background: white;
+    
+    &.active {
+      background: #007bff;
+      color: white;
+      border-color: #007bff;
+    }
+  }
+}
+
+// Layout 3 colonnes
+.main-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr 280px;
+  gap: 24px;
+  margin-bottom: 32px;
+  align-items: start;
+}
+
+// Légende (colonne gauche)
+.legend-panel {
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 20px;
+
+  h3 {
+    margin: 0 0 16px 0;
+    color: #333;
+    font-size: 16px;
+  }
+
+  .legend-items {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+
+    .legend-color {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+  }
+
+  .panel-nav-btn {
+    margin-top: 160px;
+    width: 100%;
+    background: #1a73e8;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background .18s ease, transform .18s ease;
+
+    &:hover:not(:disabled) { background:#1558b0; }
+    &:active:not(:disabled) { transform: scale(.97); }
+    &:disabled { background:#cbd5e1; cursor:not-allowed; }
+  }
+}
+
+// Grille de cellules (colonne centrale)
+.grid-panel {
+  // Section centrale qui occupe l'espace entre Légende et Statistiques
+  .cells-section {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+
+  // Conteneur relatif pour le positionnement absolu des flèches
+  .cells-center {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    min-height: 320px; // Hauteur minimale pour centrer verticalement les flèches
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  padding: 0 60px; // espace pour que les flèches ne chevauchent pas la grille
+  }
+
+  // Conteneur de la grille centrée
+  .cells-grid-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    width: 100%;
+  }
+
+  .grid-content {
+    text-align: center;
+    
+    h3 {
+      margin: 0 0 20px 0;
+      color: #333;
+      font-size: 16px;
+    }
+  }
+
+  // (Anciennes flèches supprimées)
+
+  .cells-grid {
+  display: grid;
+  gap: 4px;
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 12px;
+  border: 1px solid #e9ecef;
+  max-width: 100%;
+  width: 100%;
+  margin: 0 auto;
+  // Colonnes dynamiques: utiliser la variable --cols quand fournie, sinon auto-fit
+  grid-template-columns: repeat(var(--cols, auto-fit), minmax(60px, 1fr));
+  // Hauteur proportionnelle : garder des cases carrées à l'aide d'un pseudo conteneur
+  align-items: stretch;
+
+    // Adaptations dynamiques selon la taille
+    &.reduced-spacing {
+      gap: 2px;
+      .cell { font-size: 10px; }
+    }
+
+    .cell {
+      background: white;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 14px;
+      line-height: 1;
+      aspect-ratio: 1 / 1; // carrées
+      width: 100%;
+      position: relative;
+      user-select: none;
+      min-width: 48px;
+      min-height: 48px;
+
+      &:hover {
+        transform: scale(1.05);
+        z-index: 2;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      }
+
+      // Nouveaux statuts
+      &.is-empty {
+        background: #f0fdf4;
+        border-color: #22c55e;
+        color: #15803d;
+      }
+
+      &.is-reserved {
+        background: #fffbeb;
+        border-color: #f59e0b;
+        color: #d97706;
+      }
+
+      &.is-full {
+        background: #fee2e2; // plus visible
+        border-color: #ef4444;
+        color: #b91c1c;
+      }
+
+      &.is-selected {
+        background: #eef2ff !important; // indigo très clair
+        border-color: #6366f1 !important;
+        color: #3730a3 !important;
+        box-shadow: 0 0 0 2px #6366f1;
+      }
+    }
+  }
+}
+
+// Statistiques avec donut (colonne droite)
+.stats-panel {
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 20px;
+
+  h3 {
+    margin: 0 0 20px 0;
+    color: #333;
+    font-size: 16px;
+  }
+
+  .donut-container {
+    .donut-chart {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      // Le gradient sera appliqué dynamiquement via [style.background]
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      &::before {
+        content: '';
+        position: absolute;
+        width: 80px;
+        height: 80px;
+        background: #f8f9fa;
+        border-radius: 50%;
+      }
+
+      .donut-text {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+
+        .donut-total {
+          font-size: 24px;
+          font-weight: 700;
+          color: #333;
+          line-height: 1;
+        }
+
+        .donut-label {
+          font-size: 12px;
+          color: #666;
+          margin-top: 2px;
+        }
+      }
+    }
+
+    .donut-legend {
+      .donut-stat {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+        font-size: 14px;
+
+        .stat-color {
+          width: 12px;
+          height: 12px;
+          border-radius: 3px;
+          flex-shrink: 0;
+        }
+      }
+    }
+  }
+
+  .panel-nav-btn {
+    margin-top: 24px;
+    width: 100%;
+    background: #1a73e8;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background .18s ease, transform .18s ease;
+
+    &:hover:not(:disabled) { background:#1558b0; }
+    &:active:not(:disabled) { transform: scale(.97); }
+    &:disabled { background:#cbd5e1; cursor:not-allowed; }
+  }
+}
+
+// Couleurs de statut partagées
+.status-empty, .legend-color.status-empty, .stat-color.status-empty {
+  background-color: #f0fdf4;
+  border: 2px solid #22c55e;
+}
+
+.status-reserved, .legend-color.status-reserved, .stat-color.status-reserved {
+  background-color: #fffbeb; // jaune pâle
+  border: 2px solid #f59e0b;
+}
+
+.status-full, .legend-color.status-full, .stat-color.status-full {
+  background-color: #fef2f2; // rouge très clair
+  border: 2px solid #ef4444;
+}
+
+// Tableau des cellules occupées
+.table-section {
+  margin-top: 32px;
+
+  h3 {
+    margin-bottom: 16px;
+    color: #333;
+  }
+
+  // Local filter bar above the table
+  .table-filters {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 180px;
+
+      label { font-size: 12px; color: #555; }
+      input, select {
+        height: 32px;
+        padding: 0 10px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        background: #fff;
+        font-size: 13px;
+      }
+    }
+
+    .actions { margin-left: auto; }
+  }
+
+  .no-data {
+    text-align: center;
+    padding: 40px;
+    color: #666;
+    font-style: italic;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+  }
+
+  .table-container {
+    background: white;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    overflow: hidden;
+    overflow-x: auto; // Scroll horizontal pour les nombreuses colonnes
+  }
+
+  .cells-table {
+    width: 100%;
+    min-width: 1300px; // Largeur minimum pour accommoder toutes les colonnes
+    border-collapse: collapse;
+    border: 2px solid #d1d5db; // Bordure extérieure plus épaisse
+
+    thead {
+      background: #f8f9fa;
+      
+      th {
+        padding: 12px 8px;
+        text-align: center;
+        font-weight: 600;
+        color: #333;
+        border-bottom: 2px solid #d1d5db; // Bordure plus épaisse sous l'en-tête
+        border-right: 1px solid #e5e7eb; // Bordures verticales entre les colonnes
+        font-size: 13px;
+        white-space: nowrap;
+        
+        &:last-child {
+          border-right: none; // Pas de bordure à droite pour la dernière colonne
+        }
+        
+        // Ajustement des largeurs de colonnes
+        &:nth-child(1) { width: 80px; }   // Identifiant
+        &:nth-child(2) { width: 70px; }   // Position
+        &:nth-child(3) { width: 120px; }  // Contenu de cellule
+        &:nth-child(4) { width: 90px; }   // État de cellule
+        &:nth-child(5) { width: 110px; }  // Type cellulaire
+        &:nth-child(6) { width: 110px; }  // Nombre de cellules
+        &:nth-child(7) { width: 130px; }  // Échantillons/patient
+        &:nth-child(8) { width: 90px; }   // Mots clés
+        &:nth-child(9) { width: 110px; }  // Date congélation
+        &:nth-child(10) { width: 110px; } // Date expiration
+        &:nth-child(11) { width: 100px; } // Propriétaire
+        &:nth-child(12) { width: 130px; } // Personne réservation
+        &.multiline { white-space: normal; line-height:1.15; }
+      }
+    }
+
+    tbody {
+      tr {
+        &:hover {
+          background: #f8f9fa;
+        }
+        
+        &:nth-child(even) {
+          background: #f9fafb; // Lignes alternées pour améliorer la lisibilité
+        }
+        
+        &:nth-child(even):hover {
+          background: #f3f4f6;
+        }
+
+        td {
+          padding: 10px 8px;
+          border-bottom: 1px solid #e5e7eb; // Bordures horizontales plus visibles
+          border-right: 1px solid #e5e7eb; // Bordures verticales entre les colonnes
+          color: #555;
+          font-size: 13px;
+          white-space: nowrap;
+          text-align: center; // Toutes les cellules centrées
+          vertical-align: middle; // Centrage vertical
+          
+          &:last-child {
+            border-right: none; // Pas de bordure à droite pour la dernière colonne
+          }
+          
+          // Colonne des mots clés - alignement à gauche pour la lisibilité
+          &:nth-child(8) { // Mots clés
+              white-space: normal;
+              max-width: 160px;
+              text-align: left;
+              .kw {
+                display: inline-block;
+                max-width: 100%;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                vertical-align: middle;
+              }
+            }
+        }
+      }
+    }
+
+    .status-badge {
+      padding: 3px 6px;
+      border-radius: 3px;
+      font-size: 11px;
+      font-weight: 500;
+      white-space: nowrap;
+
+      &.badge-empty {
+        background: #f0fdf4;
+        color: #15803d;
+      }
+
+      &.badge-reserved {
+        background: #fffbeb;
+        color: #d97706;
+      }
+
+      &.badge-full {
+        background: #fef2f2;
+        color: #dc2626;
+      }
+    }
+  }
+}
+
+.error {
+  text-align: center;
+  padding: 40px;
+  
+  h2 {
+    color: #f44336;
+    margin-bottom: 16px;
+  }
+  
+  p {
+    color: #666;
+    margin-bottom: 24px;
+  }
+}
+
+// Responsive design
+@media (min-width: 1200px) {
+  .grid-panel .cells-center {
+    max-width: 700px; // Empêche le chevauchement des cartes latérales sur écrans larges
+  }
+}
+
+@media (max-width: 1200px) {
+  .main-layout {
+    grid-template-columns: 200px 1fr 240px;
+  }
+}
+
+@media (max-width: 968px) {
+  .main-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .legend-panel, .stats-panel {
+    order: 2;
+  }
+
+  .grid-panel {
+    order: 1;
+
+    // Ajustement responsive pour la zone centrale
+    .cells-center {
+      max-width: 100%;
+      min-height: 280px;
+    }
+
+  }
+}
+
+@media (max-width: 768px) {
+  .filters {
+    flex-wrap: wrap;
+  }
+  
+  .cells-grid {
+    padding: 12px;
+  }
+  
+  .stats-panel .donut-chart {
+    width: 100px;
+    height: 100px;
+    
+    &::before {
+      width: 70px;
+      height: 70px;
+    }
+  }
+
+  // Adaptation des flèches et de la zone centrale sur mobile
+  .grid-panel {
+    .cells-center {
+      min-height: 250px;
+    }
+  }
+
+  // Table responsive sur mobile
+  .table-section {
+    .table-container {
+      border-radius: 4px;
+    }
+
+    .cells-table {
+      min-width: 800px; // Plus petit sur mobile mais toujours scrollable
+      
+      th, td {
+        padding: 8px 6px;
+        font-size: 12px;
+      }
+    }
+  }
+
+  // Layout en une colonne sur mobile
+  .main-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+
+    .legend-panel, .stats-panel {
+      order: 2;
+    }
+
+    .grid-panel {
+      order: 1;
+    }
+  }
+}
+
+// Sur mobile : rapprocher légèrement les flèches
+@media (max-width: 640px) {
+  .grid-panel {
+    .cells-center {
+      min-height: 220px;
+    }
+  }
+}

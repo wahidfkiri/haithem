@@ -1,0 +1,155 @@
+/* rack-row.component.scss */
+.rack-row{
+  display:grid;
+  grid-template-columns: 102px 27px 1fr 27px auto; /* dimensions légèrement ajustées */
+  align-items:center; gap:20px; /* gap légèrement augmenté */
+}
+
+/* Header du rack avec badge et bouton de suppression */
+.rack-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+}
+
+.rack-badge{
+  background:#f6ad55; color:#111; font-weight:700;
+  padding:.34rem .68rem; border-radius:.6rem; text-align:center; /* padding légèrement ajusté */
+  font-size: 0.89rem; /* taille légèrement ajustée */
+}
+
+/* Bouton de suppression de rack */
+.delete-rack-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid #ef4444;
+  background: #fef2f2;
+  color: #ef4444;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  
+  &:hover {
+    background: #ef4444;
+    color: white;
+    transform: scale(1.1);
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+  }
+  
+  &:active {
+    transform: scale(0.9);
+  }
+  
+  &:focus {
+    outline: 2px solid #3b82f6;
+    outline-offset: 1px;
+  }
+}
+.boxes-grid{
+  display:grid;
+  /* Show two columns by default so two boxes fill available space */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 80px; min-height: 64px; /* hauteur augmentée */
+  overflow: visible; /* anti-bug */
+}
+.box{ min-height: 62px; } /* hauteur augmentée */
+.arrow{
+  width:34px; height:34px; border:1px solid #e5e7eb; /* taille compacte */
+  border-radius:999px; background:#fff; cursor:pointer;
+  transition: all .15s ease;
+  min-width: 26px; /* maintien de l'espace */
+}
+.arrow:hover:not(:disabled){ background:#f8fafc; }
+.arrow:disabled{
+  opacity: 0.4;
+  cursor: not-allowed;
+  background: #f8fafc;
+  border-color: #e5e7eb;
+  color: #9ca3af;
+}
+.arrow:disabled:hover{
+  background: #f8fafc; /* pas de changement au hover */
+}
+
+/* Conteneur pour les infos du rack */
+.rack-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.count-pill{
+  white-space:nowrap; padding:.35rem .6rem;
+  border:1px solid #e5e7eb; border-radius:.6rem; background:#fff;
+  max-width: 240px; /* évite la fuite hors écran */
+  transition: all 0.2s ease;
+}
+
+.count-pill.clickable {
+  cursor: pointer;
+  user-select: none;
+  
+  &:hover {
+    background: #f8fafc;
+    border-color: #3b82f6;
+    color: #3b82f6;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.15);
+  }
+  
+  &:focus {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+    background: #f8fafc;
+    border-color: #3b82f6;
+  }
+  
+  &:active {
+    transform: translateY(0);
+    background: #eff6ff;
+  }
+}
+
+/* Anti-bugs uniformisation */
+*{ line-height:1.15; }
+
+/* Light tactile improvements */
+.box, .count-pill, .rack-badge{
+  transition: box-shadow .2s ease, transform .06s ease, background .2s ease;
+}
+.box:hover, .count-pill:hover{ box-shadow: var(--shadow-sm) }
+
+/* Responsiveness */
+@media (max-width:1400px){
+  .rack-row{ grid-template-columns: 90px 26px 1fr 26px auto; } /* mise à jour avec nouvelles tailles */
+  /* Tablet: keep two responsive columns filling the width */
+  .boxes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .boxes-grid .box { width:auto; }
+  
+  .rack-info {
+    align-items: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .rack-info {
+    gap: 4px;
+  }
+  
+  .count-pill {
+    font-size: 0.8rem;
+    padding: 0.25rem 0.5rem;
+  }
+}
+
+/* Mobile: 1 box per row (keep narrowest last so it overrides above) */
+@media (max-width: 600px) {
+  .boxes-grid { grid-template-columns: 1fr; }
+}

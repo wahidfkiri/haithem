@@ -1,0 +1,153 @@
+<mat-toolbar class="header-toolbar">
+  <div class="header-container">
+    <!-- Left: Logo/Brand -->
+    <div class="brand-section">
+      <button mat-button (click)="go('/')" class="brand-logo-btn" title="Accueil" aria-label="Accueil">
+        <img src="assets/logo.png" alt="Inserm" class="brand-logo" />
+      </button>
+      <div class="date-display">
+        {{ today | date:'EEEE d MMMM y' }}
+      </div>
+      <button mat-button (click)="go('/')" class="brand-button">
+        <mat-icon class="brand-icon">kitchen</mat-icon>
+        <span class="brand-text">RackManager</span>
+      </button>
+    </div>
+
+    <!-- Center: Navigation -->
+    <nav class="nav-section">
+  <button mat-button class="nav-item" (click)="go('/about')">
+        <div class="nav-content">
+          <mat-icon>info</mat-icon>
+    <span>À propos</span>
+        </div>
+      </button>
+  <button mat-button class="nav-item" (click)="go('/tutorial')">
+        <div class="nav-content">
+          <mat-icon>menu_book</mat-icon>
+    <span>Tutoriel</span>
+        </div>
+      </button>
+  <button mat-button class="nav-item" (click)="go('/contact')">
+        <div class="nav-content">
+          <mat-icon>chat_bubble</mat-icon>
+    <span>Nous contacter</span>
+        </div>
+      </button>
+    </nav>
+
+    <!-- Right: Notifications + Account (search removed) -->
+    <div class="actions-section">
+      <!-- History (latest actions) - moved to the first position -->
+      <div class="notif-wrapper" (mouseleave)="showHistoryPanel.set(false)">
+        <button mat-button class="notification-button notif-btn" (click)="toggleHistoryPanel()" aria-label="Voir l'historique">
+          <div class="nav-content">
+            <mat-icon>history</mat-icon>
+            <span>Historique</span>
+          </div>
+        </button>
+        <div class="notif-panel" *ngIf="showHistoryPanel()">
+          <div class="notif-header">Dernières actions</div>
+          <div class="notif-empty" *ngIf="latestActions().length===0">Aucune action récente</div>
+          <div class="notif-items" *ngIf="latestActions().length>0">
+            <div class="notif-item" *ngFor="let a of latestActions()">
+              <span class="badge" [class.expired]="false">{{ a.type==='create' ? 'NEW' : a.type==='update' ? 'NEW' : 'NEW' }}</span>
+              <div class="info">
+                <div class="line1">{{ a.path }}</div>
+                <div class="line2">utilisateur: {{ a.user }}</div>
+                <div class="line3">action: <strong class="action">{{ a.type==='create' ? 'ajouter' : a.type==='update' ? 'modifier' : 'supprimer' }}</strong></div>
+                <div class="line4">date: {{ a.date | date:'dd/MM/yyyy' }}</div>
+              </div>
+            </div>
+          </div>
+          <button mat-button class="more-btn" (click)="openHistoryModal(); showHistoryPanel.set(false)">Afficher plus</button>
+        </div>
+      </div>
+
+      <!-- Notifications (Expirations) - moved to the second position -->
+      <div class="notif-wrapper" (mouseleave)="showNotifPanel.set(false)">
+        <button mat-button class="notification-button notif-btn" (click)="toggleNotifPanel()" aria-label="Voir les notifications">
+          <div class="nav-content">
+            <span class="notif-icon">🔔</span>
+            <span>Expirations</span>
+          </div>
+          <span class="notif-dot" *ngIf="notificationCount>0"></span>
+        </button>
+        <div class="notif-panel" *ngIf="showNotifPanel()">
+          <div class="notif-header">Expirations ({{notificationCount}})</div>
+          <div *ngIf="topExpiring().length===0" class="notif-empty">Aucune expiration proche</div>
+          <div class="notif-items" *ngIf="topExpiring().length>0">
+            <div class="notif-item" *ngFor="let n of topExpiring()">
+              <span class="badge" [class.expired]="n.daysRemaining<0">{{ n.daysRemaining<0? 'EXP' : n.daysRemaining + 'j' }}</span>
+              <div class="info">
+                <div class="line1">{{ n.path || ('Boîte ' + (n.boxName || n.boxId) + ' - ' + (n.colsPerRow ? ((n.row - 1) * n.colsPerRow + n.col) : (n.row + '-' + n.col))) }}</div>
+                <div class="line2">{{n.identifiant || n.typeName || '—'}} ({{n.proprietaire || '—'}})</div>
+                <div class="line3" *ngIf="n.expiryDate">Exp: {{ n.expiryDate | date:'dd/MM/yyyy' }}</div>
+              </div>
+            </div>
+          </div>
+          <button mat-button class="more-btn" (click)="go('/notifications'); showNotifPanel.set(false)">Afficher plus</button>
+        </div>
+      </div>
+
+      <!-- Search moved here (between Expirations and Compte) -->
+      <button mat-button class="notification-button notif-btn" (click)="doSearch()" title="Recherche avancée" aria-label="Ouvrir recherche avancée">
+        <div class="nav-content">
+          <mat-icon>search</mat-icon>
+          <span>Recherche</span>
+        </div>
+      </button>
+
+      <!-- Account & Logout (only show if authenticated) -->
+      <ng-container *ngIf="isAuthenticated">
+        <!-- Account menu -->
+        <button mat-button [matMenuTriggerFor]="accountMenu" class="account-button" title="Compte" aria-label="Mon compte">
+          <div class="nav-content">
+            <mat-icon>person</mat-icon>
+            <span>Compte</span>
+          </div>
+        </button>
+        <mat-menu #accountMenu="matMenu">
+          <button mat-menu-item (click)="goToAccountDetails()">
+            <mat-icon>account_circle</mat-icon>
+            <span>Détails du compte</span>
+          </button>
+          <button mat-menu-item (click)="goToAdministration()" *ngIf="isAdmin">
+            <mat-icon>admin_panel_settings</mat-icon>
+            <span>Administration</span>
+          </button>
+          <button mat-menu-item (click)="logout()">
+            <mat-icon>logout</mat-icon>
+            <span>Se déconnecter</span>
+          </button>
+        </mat-menu>
+      </ng-container>
+
+      <!-- Login (only show if not authenticated) -->
+      <button mat-button class="login-button" *ngIf="!isAuthenticated" routerLink="/login" title="Se connecter" aria-label="Se connecter">
+        <div class="nav-content">
+          <mat-icon>login</mat-icon>
+          <span>Connexion</span>
+        </div>
+      </button>
+    </div>
+  </div>
+</mat-toolbar>
+
+<!-- Simple modal for history details -->
+<div class="modal-backdrop" *ngIf="showHistoryModal()" (click)="closeHistoryModal()"></div>
+<div class="modal" *ngIf="showHistoryModal()" role="dialog" aria-modal="true" aria-label="Historique complet">
+  <div class="modal-header">
+    <span>Historique des actions</span>
+    <button mat-icon-button (click)="closeHistoryModal()" aria-label="Fermer"><mat-icon>close</mat-icon></button>
+  </div>
+  <div class="modal-body">
+    <div class="modal-line" *ngFor="let a of allActions()">
+      {{ a.user }} a <strong class="action">{{ actionFr(a) }}</strong> une case à la position : {{ a.path }} le : {{ a.date | date:'dd/MM/yyyy' }}
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button mat-button (click)="closeHistoryModal()">Fermer</button>
+  </div>
+  
+</div>

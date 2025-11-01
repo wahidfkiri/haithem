@@ -1,0 +1,185 @@
+/* box-card.component.scss */
+.box-card {
+  --c-vides: #22c55e;   /* vert */
+  --c-semi: #f59e0b;    /* orange/amber */
+  --c-pleins: #ef4444;  /* rouge */
+}
+
+.box-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px -8px rgba(0, 0, 0, 0.15);
+    border-color: #d1d5db;
+  }
+  
+  &:focus {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+  }
+}
+
+/* En-tête */
+.box-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.box-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #111827;
+  margin: 0;
+}
+
+
+
+/* Corps */
+.box-body {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.box-stats {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  padding: 2px 0;
+}
+
+.stat-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-block;
+  
+  &.green { 
+    background-color: #22c55e !important;
+  }
+  &.amber { 
+    background-color: #f59e0b !important;
+  }
+  &.red { 
+    background-color: #ef4444 !important;
+  }
+}
+
+.stat-label {
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.stat-value {
+  color: #111827;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+/* Donut chart remis à sa place */
+.donut-container {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+}
+
+/* Pied */
+.box-footer {
+  padding-top: 8px;
+  border-top: 1px solid #f3f4f6;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Bouton de suppression dans le footer */
+.delete-btn-footer {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid #ef4444;
+  background: #fef2f2;
+  color: #ef4444;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  
+  &:hover {
+    background: #ef4444;
+    color: white;
+    transform: scale(1.1);
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+  }
+  
+  &:active {
+    transform: scale(0.9);
+  }
+  
+  &:focus {
+    outline: 2px solid #3b82f6;
+    outline-offset: 1px;
+  }
+}
+
+.last-update {
+  font-size: 11px;
+  color: #9ca3af;
+  font-style: italic;
+  flex: 1;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .box-card {
+    padding: 12px;
+  }
+  
+  .box-body {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .donut-container {
+    align-self: center;
+  }
+  
+  .box-title {
+    font-size: 14px;
+  }
+  
+  .stat-row {
+    font-size: 12px;
+  }
+}

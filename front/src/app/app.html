@@ -1,0 +1,8 @@
+<ng-container *ngIf="!location.pathname.startsWith('/login'); else onlyLogin">
+  <app-layout>
+    <router-outlet />
+  </app-layout>
+</ng-container>
+<ng-template #onlyLogin>
+  <router-outlet />
+</ng-template>
